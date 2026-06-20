@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LLM Maps Assistant</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="data:,">
+
+  <!--
+    Google Maps JS SDK is loaded with the FRONTEND key.
+    This key MUST be restricted in Google Cloud Console:
+      - Application restriction: "HTTP referrers" -> add your domain (e.g. http://localhost:4200/*)
+      - API restriction: ONLY "Maps JavaScript API"
+    It's normal for this key to be in client code; the referrer restriction
+    is what keeps it safe.
+
+    Replace GOOGLE_MAPS_FRONTEND_API_KEY below with your key.
+    For production, inject it via build-time env var or template processing.
+  -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=GOOGLE_MAPS_FRONTEND_API_KEY&loading=async&libraries=marker&v=weekly" async></script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

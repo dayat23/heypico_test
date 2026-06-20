@@ -1,0 +1,36 @@
+<div class="map-wrap">
+  <google-map
+    height="100%"
+    width="100%"
+    [center]="center()"
+    [zoom]="zoom()"
+    [options]="mapOptions"
+  >
+    @for (place of places; track place.place_id) {
+      <map-marker
+        #marker="mapMarker"
+        [position]="{ lat: place.lat, lng: place.lng }"
+        [title]="place.name"
+        (mapClick)="onMarkerClick(place, marker)"
+      />
+    }
+
+    <map-info-window>
+      @if (activePlace(); as p) {
+        <div class="info-content">
+          <strong>{{ p.name }}</strong>
+          @if (p.rating) {
+            <div class="info-rating">★ {{ p.rating }} ({{ p.user_ratings_total ?? 0 }} reviews)</div>
+          }
+          @if (p.address) {
+            <div class="info-addr">{{ p.address }}</div>
+          }
+          <div class="info-links">
+            <a [href]="p.directions_url" target="_blank" rel="noopener">Directions ↗</a>
+            <a [href]="p.place_url" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+          </div>
+        </div>
+      }
+    </map-info-window>
+  </google-map>
+</div>

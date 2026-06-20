@@ -1,0 +1,83 @@
+<div class="chat-panel">
+  <header class="chat-header">
+    <h1>🗺️ Map Assistant</h1>
+    <label class="loc-toggle">
+      <input
+        type="checkbox"
+        [checked]="useMyLocation()"
+        (change)="toggleLocation()"
+      />
+      <span>Use my location</span>
+    </label>
+  </header>
+
+  @if (errorMsg()) {
+    <div class="error-banner">{{ errorMsg() }}</div>
+  }
+
+  <div class="messages">
+    @if (chat.messages().length === 0) {
+      <div class="empty-state">
+        <p>Ask about places to visit, eat, or explore.</p>
+        <p class="hint">Try: <em>"best ramen in Surabaya"</em> or
+          <em>"coffee shops near Tunjungan Plaza"</em></p>
+      </div>
+    }
+
+    @for (msg of chat.messages(); track $index) {
+      <div class="msg" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+        <div class="bubble">{{ msg.content }}</div>
+      </div>
+    }
+
+    @if (chat.loading()) {
+      <div class="msg assistant">
+        <div class="bubble loading">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    }
+
+    <div #scrollAnchor></div>
+  </div>
+
+  @if (chat.places().length > 0) {
+    <div class="places-list">
+      <h3>Places found ({{ chat.places().length }})</h3>
+      @for (p of chat.places(); track p.place_id) {
+        <div
+          class="place-card"
+          [class.selected]="chat.selectedPlaceId() === p.place_id"
+          (click)="focusPlace(p.place_id)"
+        >
+          <div class="place-main">
+            <strong>{{ p.name }}</strong>
+            @if (p.rating) {
+              <span class="rating">★ {{ p.rating }} ({{ p.user_ratings_total ?? 0 }})</span>
+            }
+          </div>
+          @if (p.address) {
+            <div class="place-addr">{{ p.address }}</div>
+          }
+          <div class="place-actions">
+            <a [href]="p.directions_url" target="_blank" rel="noopener">Directions ↗</a>
+            <a [href]="p.place_url" target="_blank" rel="noopener">Details ↗</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="input-row">
+    <textarea
+      [(ngModel)]="input"
+      (keydown.enter)="onEnter($event)"
+      [disabled]="chat.loading()"
+      placeholder="Ask about places... (Enter to send, Shift+Enter for new line)"
+      rows="2"
+    ></textarea>
+    <button (click)="send()" [disabled]="!input.trim() || chat.loading()">
+      Send
+    </button>
+  </div>
+</div>
